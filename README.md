@@ -1,145 +1,106 @@
 # Echo
 
-An Android alarm clock where you can automate snoozes to leave no way to half-wake yourself back to sleep. Echo started life as Alarm - No Snooze and keeps that spirit. Snooze and auto-repeat are choices you make per alarm, and an auto-repeating alarm can only be ended deliberately by openeing the app itself..
+> An Android alarm for people who sleep through regular alarms: it keeps coming back until you unlock your phone, open the app and press the "Turn off upcoming alarm instance" button manually.
 
-Built with Kotlin, Jetpack Compose (Material 3), Room, DataStore and Glance. Package name: `com.blehmen.alarmnosnooze`.
+[![Licence: MIT](https://img.shields.io/github/license/dvynsh3/Echo-Alarm)](LICENSE) [![Latest release](https://img.shields.io/github/v/release/dvynsh3/Echo-Alarm)](../../releases)
 
-> **Status:** a personal project, iterated release by release from real use on a physical Samsung phone. See [CHANGELOG.md](CHANGELOG.md) for exactly what changed in each version.
+**Try it:** [Releases](../../releases) (download the APK)  ·  **Status:** active  ·  **Platform:** Android 8.0 and later
 
-## Why
+![Three phone screens: the alarm ringing with a circle being swiped to turn it off, the home screen reading "Alarm in 16 hours 17 minutes" with a Turn off upcoming alarm instance button above two alarm cards, and the alarm editor with sound, volume, snooze and auto-repeat settings.](docs/screenshots/echo-alarm-hero.png)
 
-The third-party alarm app I used had the right idea (auto-repeat instead of snooze) but a UI and workflow I disliked. Echo keeps the idea and redesigns the rest around a Samsung Clock look, with rounded cards and a floating bottom bar, plus the reliability options needed to stop Android from disabling alarms in the background.
+## Why this exists
+- **Who:** people who instead of snoozing just turn off a regular alarm half-asleep and oversleep.
+- **Before:** a regular alarm is easy to dismiss without waking up. Puzzle-style alarm apps are always too over-the-top and a hassle.
+- **Now:** the alarm repeats every few minutes (you choose how often) until you unlock your phone, open Echo and tap the "Turn off upcoming alarm instance" button. In my own use that effort alone was enough to wake me fully, however sleepy I was.
 
-## Install
+## What it does
+- **Wakes you properly.** Set alarms with repeat days, a label, sound, volume, gradual volume and vibration. Turn on auto-repeat and swiping the ring screen only silences it until the next ring.
+- **Ends one ring, not the whole alarm.** The banner at the top of the app names the next ring and has a **Turn off upcoming alarm instance** button, with Undo. A weekday alarm skips to its next day and keeps its time, days and settings. While one is ringing, the banner offers **Turn off ringing alarm** instead.
+- **Dismisses with a swipe.** Swipe the ring screen to turn off or silence. **Delay 5 mins** (or the alarm's own snooze) delays only that ring and never changes the schedule.
+- **Stays out of the way when you are busy.** In normal use the alarm opens as a full-screen ring screen. During calls, meetings and full-screen apps it shows a compact notification instead. Home and Back leave the ring screen and the alarm keeps ringing.
+- **Plan your morning.** A notification with a live countdown appears 15 minutes before each alarm, with Turn off and Snooze 5 mins options. A daily 10:30 pm reminder says what rings tomorrow morning, or that nothing does.
+- **Manage your list.** Pin, duplicate, reorder by pressing and holding, and delete, with an optional warning before deleting.
+- **Time things.** Timer with editable presets, stopwatch with laps, a live status-bar pill and picture-in-picture, and home-screen widgets.
+- **Keep your setup.** JSON backup and restore, light, dark or system theme, accent colour, and defaults for new alarms.
 
-1. Open the [**Releases**](../../releases) page and download `Echo-vX.Y.Z.apk` from the newest release.
-2. Open the file on your phone and allow "Install unknown apps" for your browser or file manager when asked.
-3. Each APK is signed with the same key, so a newer version installs **over** an older one and keeps your alarms and settings.
-4. Requires **Android 8.0 (API 26) or newer**. Built against Android 15 (API 35).
+![The ring screen of an auto-repeat alarm reading "Swipe to silence", "Rings again in 5 mins" and a Delay 5 mins button, then the same screen mid-swipe with a translucent circle growing around the silence button.](docs/screenshots/echo-alarm-flow-1.png)
+![The banner reading "Alarm in 16 hours 17 minutes", "Morning, Tomorrow 8:00 am" and an outlined button "Turn off upcoming alarm instance".](docs/screenshots/echo-alarm-flow-2.png)
+![The Echo upcoming-alarm notification for an alarm at 3:46 pm, ringing in 1 minute with a live countdown, and two buttons: Turn off and Snooze 5 mins.](docs/screenshots/echo-alarm-flow-3.png)
 
-> v1.0.0 has no APK because it does not compile. Use v1.1.1 or later.
+<details><summary>More screens</summary>
 
-### First-launch setup (important)
+![The alarm editor: repeat-day chips, label, sound, volume, vibration, gradual volume, snooze, auto repeat every 2 minutes, and a delete, save and close row.](docs/screenshots/echo-alarm-editor.png)
+![The timer with hours, minutes and seconds wheels and three presets, and the stopwatch with a dial, Lap and Start buttons.](docs/screenshots/echo-alarm-timer-stopwatch.png)
 
-Alarm apps are the first thing Android's battery savers try to stop. On first launch Echo asks for what it needs; then open **Settings → Reliability checklist** and fix every row marked "Fix":
+</details>
 
-| Setting | Why |
-|---|---|
-| Notifications | Ring notifications, the 15-minute notice and the bedtime reminder |
-| Exact alarms | So alarms ring at the exact minute |
-| Full-screen notifications (Android 14+) | So the ring screen appears over the lock screen. Often off for apps installed outside the Play Store |
-| Display over other apps | The ring pop-up while you are using the phone |
-| Battery: unrestricted / exempt | Stops the system killing the app in the background |
-| Auto-start (Samsung and other OEMs) | Lets the app restart after a reboot |
+## Quick start
+1. Download the APK from the latest [release](../../releases) and open it on your Android phone. Allow installing from that source if Android asks.
+2. Open Echo. Allow notifications, and "Display over other apps" when asked.
+3. Tap **+**, pick the repeat days, turn on **Auto repeat** and choose the interval.
+4. Open **Settings > Reliability checklist** and fix every row that says Fix (exact alarms, full-screen alerts, battery optimisation). On some brands, also allow auto-start.
+5. When the alarm rings, swipe once to silence it. It rings again after your interval. Open Echo and tap **Turn off ringing alarm** to end it. Expected result: the alarm stops, and a repeating alarm is still on for its next day.
 
-Then set an alarm 2 minutes ahead and test it with the screen off before you trust it.
+## Decisions and trade-offs
+| Decision | Over | Because |
+|---|---|---|
+| Skip a single ring from the banner | Toggling the alarm off and back on every day | An auto-repeat alarm only stopped when toggled off, which also switched off the weekday schedule, so it had to be switched back on each evening. |
+| Ending needs unlock, open the app, one button | A puzzle or challenge to end the alarm | In my own use that effort was enough to wake me fully. A puzzle adds friction without more benefit. |
+| Ring screen opens as a normal screen | A full-screen overlay that stays on top | Home and Back should leave the ring screen while the alarm keeps ringing. The overlay is kept only as a fallback. |
+| Compact notification when busy | Always taking over the screen | A full-screen takeover during a call or a full-screen app is intrusive. |
+| Delay moves only the coming ring | Shifting the alarm's time | Moving the alarm would change every future day. |
 
-## Features
+**What I left out on purpose**
+- Puzzles or challenges to end the alarm.
+- Accounts and cloud sync: Echo has no internet permission and never will.
+- Date reminders and one-tap quick alarms: both were built, then removed. Date reminders work best with calendar apps, which goes beyond Echo's scope. When you create a new alarm, it uses quick alarm defaults, so a dedicated flow for it was deliberately made redundant.
 
-### Alarms
-- Samsung-style cards with large times and a toggle per alarm
-- Per alarm: label, repeat days, sound, volume, vibration, gradual volume ramp
-- **Snooze** (2 / 5 / 10 / 30 minutes or custom 1 to 720) or **Auto repeat** (same durations). The two are mutually exclusive
-- Per-alarm **end time**; if blank, the app-wide max repeats applies (default 60)
-- An auto-repeating alarm ends only by toggling it off in the app, reaching its end time or hitting max repeats
-- A ring left alone for 10 minutes counts as snooze, silence or turn-off depending on the alarm type
-- A toast tells you how long until it rings: "Alarm set for 2 hours and 3 minutes from now"
+## Known limits
+- Tested on one phone (Samsung SM-S918B). Other brands' battery managers may stop alarms; the Reliability checklist in Settings helps.
+- Detecting a full-screen app or an open keyboard from another app is best effort. Keyboard detection did not work on my phone, so the pop-up appears. Calls, VoIP calls, microphone use, casting and car mode are detected. Screen recording on its own is not.
+- On Android 14 and later the "full-screen notifications" permission may be off for apps installed from an APK. Echo asks for it, and Settings has a shortcut.
+- The live status-bar chip for the timer and stopwatch is requested on Android 16 and later; older versions show an ordinary ongoing notification.
+- A running timer may appear as the "next alarm" on the lock screen, because it uses the same exact-alarm mechanism as alarms.
+- A backup does not include a ringing alarm, the running timer or the stopwatch. A custom sound that is missing on the new phone falls back to the default alarm tone.
 
-### Managing the list
-- Floating **+** (bottom right), plus **+** and **pencil** above the first alarm. As you scroll they slide into a dock beside the gear: **+, Edit, gear**
-- **Edit mode** (pencil, or press and hold a card; Back leaves it): **Pin**, **Duplicate** ("Name (2)", "Name (3)"…) and **Delete**. Press and hold a card, then drag, to reorder
-- Pinned alarms stay above unpinned ones
-- Optional **Warning before deletion** (Settings, off by default)
-- An accent-coloured edge on the left of a card, curving with its corners, shows the alarm is on
+## Privacy and data
+- Alarms, settings and timer state are stored on the phone only.
+- Echo has no internet permission, no accounts, no analytics and no third-party SDKs (only AndroidX libraries). Backups are JSON files you save wherever you choose.
+- Android's own device backup is allowed by the app, so if you use Google's backup, app data may be included.
 
-### Skip one ring without touching the alarm
-- The banner at the top shows the next ring (or the one ringing right now) with its name and time
-- **Turn off upcoming alarm instance** dismisses only that ring. A Mon to Fri alarm skipped on Friday rings next on Monday, with its time and days untouched. **Undo** is one tap away
-- While an alarm is ringing, the banner offers **Turn off ringing alarm**, which ends this ring without turning the alarm off
+<details><summary>Permissions and why</summary>
 
-### When an alarm rings
-- **Swipe to turn off** or **swipe to silence** (Samsung-style growing circle with a haptic tick). Snooze and **Delay 5 mins** are taps
-- Screen on and unlocked: a full-screen pop-up. Home and Back leave it and the alarm keeps ringing; stop it from the notification or the app
-- Screen off or locked: the full-screen notification over the lock screen
-- **Pill mode:** during phone and VoIP calls, microphone use, casting or external display, car mode, and (best effort) full-screen apps, a compact notification is shown instead of the pop-up. Tap it for the full screen
-- The sound always plays, whichever form the alert takes
+Notifications (ringing, 15-minute notice, bedtime reminder); exact alarms (ring on the minute); full-screen notifications (show the ring screen on the lock screen); display over other apps (open the ring screen from the background); foreground service for sound (keep ringing); boot completed (re-arm alarms after a restart); vibrate; wake lock; ignore battery optimisation (stop Android restricting alarms); promoted notifications (status-bar chip on Android 16).
 
-### Notifications
-- **Upcoming alarm**, 15 minutes before any enabled alarm: live countdown, **Turn off** (skips that ring) and **Snooze 5 mins**
-- **Bedtime reminder**, 10:30 pm: "No alarm for tomorrow morning", or the earliest alarm's name and time. It removes itself at 6 am, or as soon as your first alarm rings
+</details>
 
-### Timer and stopwatch
-- Timer: Samsung-style wheels, three editable presets, pause/resume, +1:00, rings with the alarm sound, survives the app being closed and reboots
-- Stopwatch: dial and digital pages, laps with split and total
-- Live status-bar chip on Android 16+ (a normal ongoing notification on older versions) and a **picture-in-picture** mini countdown
+## Evidence
+I have been daily driving the app for my mornings regularly since 16-October-2026. The alarms have rung reliably through low battery mode, reboots, etc.
 
-### Widgets
-Alarm list (toggle per alarm, + opens the new-alarm editor), timer and stopwatch.
+## Version history
+Latest: **v1.6.0** (2026-10-29). Full detail in [CHANGELOG.md](CHANGELOG.md) and [Releases](../../releases).
 
-### Settings and look
-- Dark, light or system theme
-- Accent colour: six presets (cyan, purple, green, orange, pink, red) or a custom hex
-- Defaults for new alarms: sound, volume, gradual ramp
-- Max repeats, resume repeating after reboot, display over other apps, use pill when busy, bedtime reminder, upcoming alarm notice
-- **Backup and restore** everything as one JSON file (alarms, timer presets, all settings). The file is validated before anything is changed
+| Version | Date | What changed for the user |
+|---|---|---|
+| v0.1.0 | 2026-10-15 | First build: alarms with repeat days, snooze and auto-repeat, a ringing screen, restart handling |
+| v0.2.0 | 2026-10-16 | Animated screens, lock-screen ring fix, floating + button |
+| v0.4.0 | 2026-10-17 | Duplicate alarms, warning before deleting, 10:30 pm bedtime reminder |
+| v1.0.0 | 2026-10-23 | Turn off upcoming alarm instance, full-screen pop-up, compact notification when busy (shipped with build errors, fixed in v1.1.1) |
+| v1.3.0 | 2026-10-25 | Banner shows the ringing alarm with a button to end it |
+| v1.6.0 | 2026-10-29 | Renamed Echo; the bedtime notification clears itself |
 
-### After a reboot
-Alarms that were mid-ring or repeating are switched off with a notification explaining why (unless "Resume repeating after reboot" is on). Upcoming alarms are kept. A one-time alarm that came due while the phone was off is switched off with a "Missed alarm" notice.
+Earlier versions are archived builds restored from local backups and uploaded to GitHub recently; the source at each tag is the repository snapshot at upload, not the original code for that version. Dates are taken from the changelog.
 
-## Build from source
+## Feedback
+Report problems or ideas in [Issues](../../issues). Useful to include: your phone model and Android version, the alarm's repeat and auto-repeat or snooze settings, whether every Reliability checklist row says OK, and what happened compared with what you expected.
 
-Requirements: **Android Studio Ladybug or newer**, **JDK 17** (bundled with Android Studio) and the **Android 15 (API 35)** SDK platform.
-
-1. Clone the repo and choose **File → Open** on the repo folder.
-2. Let Gradle sync. The Gradle wrapper JAR is not included, so Android Studio fetches **Gradle 8.9** from `gradle/wrapper/gradle-wrapper.properties`.
-3. Run on a **real phone**. Alarms, status-bar chips and widgets do not behave properly on an emulator.
-
-Or from the command line, with Gradle 8.9 installed:
-
-```
-gradle assembleDebug
-```
-
-### Project layout
-
-```
-app/src/main/java/com/blehmen/alarmnosnooze/
-  data/      Room entities and DAO, DataStore settings, timer storage, JSON backup
-  engine/    scheduling (AlarmManager), reboot handling, notifications, bedtime reminder, timer engine
-  service/   foreground ringing service, ring overlay, busy-state detector, timer service
-  ui/        Compose screens: alarms list, editor, settings, timer and stopwatch, wheel picker, theme
-  widget/    Glance widgets
-```
-
-Each alarm keeps two pending intents: one for the scheduled time and one for the snooze or auto-repeat re-ring.
-
-## Releases and CI
-
-Pushing a tag such as `v1.6.0` runs [`.github/workflows/release.yml`](.github/workflows/release.yml), which builds the APK on GitHub Actions and publishes a Release with the matching [CHANGELOG](CHANGELOG.md) section as its notes. The version name and code are taken from the tag. All builds are signed with the shared debug key in `ci/debug.keystore` so versions can update over each other. That key is public, so this is for personal use, not a Play Store build.
-
-To rebuild a release: **Actions → Build and release APK → Run workflow**, then enter the tag.
-
-## Known limitations
-
-- **Keyboard-open detection does not work** on my Galaxy S24-class phone (Android does not let one app see another's keyboard); you get the pop-up instead of the pill. The only reliable fix is an optional accessibility permission, which is not included. Full-screen app detection is best effort.
-- Not yet verified on a device: the Android 16 status-bar chip, alarms surviving aggressive OEM battery killers over days, and some widget tap behaviour.
-- The upcoming-alarm "N mins" text can lag in Doze (the countdown clock stays accurate).
-- Custom alarm sounds are stored as references. If the sound is missing after a restore, the default alarm tone plays.
-- The timer ends via `setAlarmClock`, so Android may show a running timer as the "next alarm" on the lock screen.
-
-## Permissions
-
-`POST_NOTIFICATIONS`, `POST_PROMOTED_NOTIFICATIONS`, `SCHEDULE_EXACT_ALARM`, `USE_EXACT_ALARM`, `USE_FULL_SCREEN_INTENT`, `SYSTEM_ALERT_WINDOW`, `FOREGROUND_SERVICE` (+ media playback), `RECEIVE_BOOT_COMPLETED`, `VIBRATE`, `WAKE_LOCK`, `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`. There is no internet permission and no analytics; everything stays on the device.
-
-## Built with AI assistance
-
-Echo was designed, directed and tested by me on a physical device, and the code was written with AI assistance (Claude) over many iterations. Every version's requests and results are recorded in the [CHANGELOG](CHANGELOG.md).
+## How this was built
+I designed the problem, the scope and the trade-offs, directed the work feature by feature, and tested each release on my own phone while using it daily. Claude wrote the Kotlin and Jetpack Compose implementation.
 
 ## Credits
+- Interface reference: the Samsung Clock app and Mihon.
+- Feature reference: the Repeat Alarm app on Google Play, which has the behaviour but lacking modern interface.
+- Built with AndroidX libraries: Jetpack Compose, Room, DataStore and Glance.
 
-- Interface inspired by the **Samsung Clock** app and by [**Mihon**](https://github.com/mihonapp/mihon)
-- Behaviour inspired by the [Repeat Alarm](https://play.google.com/store/apps/details?id=com.kittoboy.repeatalarm) app
-
-## License
-
-No license has been chosen yet. Add a `LICENSE` file (for example MIT) to say how others may use the code.
+## Licence
+MIT. See [LICENSE](LICENSE). Copyright (c) 2026 dvynsh3.
